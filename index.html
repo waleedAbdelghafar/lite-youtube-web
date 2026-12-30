@@ -656,8 +656,6 @@ body.weblive .ptop{background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,0
   var start = qs.get('shot') || (location.hash ? location.hash.slice(1) : 'home');
   show(start);
   if (start === 'player' && live) mountEmbed();
-})();
-
   setTimeout(function(){ var h=document.getElementById('hint'); if(h) h.classList.add('off'); }, 5200);
 })();
 </script>
