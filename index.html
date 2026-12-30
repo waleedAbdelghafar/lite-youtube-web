@@ -1,0 +1,645 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Lite YouTube — معاينة التصميم</title>
+<style>
+:root{
+  --bg:#0f0f0f; --raised:#212121; --raised2:#272727; --line:#303030;
+  --text:#f1f1f1; --sub:#aaaaaa; --sub2:#717171; --red:#ff0000;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;padding:0;background:#000;color:var(--text);
+  font-family:"Noto Sans Arabic","Noto Sans",system-ui,sans-serif}
+body{display:flex;justify-content:center;align-items:flex-start;min-height:100vh}
+.screen{position:relative;width:412px;height:915px;background:var(--bg);overflow:hidden;display:flex;flex-direction:column}
+.scroll{flex:1;overflow-y:auto;overflow-x:hidden;scrollbar-width:none}
+.scroll::-webkit-scrollbar{display:none}
+/* status bar */
+.status{height:26px;display:flex;align-items:center;justify-content:space-between;padding:0 16px;
+  font-size:11.5px;color:#d6d6d6;flex:0 0 auto}
+.status .r{display:flex;gap:6px;align-items:center}
+.sig{display:flex;align-items:flex-end;gap:2px;height:9px}
+.sig i{width:3px;background:#d6d6d6;border-radius:1px;display:block}
+.sig i:nth-child(1){height:3px}.sig i:nth-child(2){height:5px}.sig i:nth-child(3){height:7px}.sig i:nth-child(4){height:9px}
+.batt{width:19px;height:9px;border:1px solid #d6d6d6;border-radius:2.5px;position:relative}
+.batt::after{content:"";position:absolute;inset:1.5px;width:72%;background:#d6d6d6;border-radius:1px}
+/* top bar */
+.topbar{display:flex;align-items:center;gap:14px;padding:6px 14px 8px;flex:0 0 auto}
+.brand{display:flex;align-items:center;gap:6px;flex:1}
+.ytmark{width:34px;height:24px;border-radius:7px;background:var(--red);display:grid;place-items:center;flex:0 0 auto}
+.ytmark svg{width:11px;height:11px;fill:#fff;margin-inline-start:1px}
+.brand b{font-size:19px;font-weight:700;letter-spacing:-.2px}
+.tb-ic{width:34px;height:34px;display:grid;place-items:center;color:var(--text);background:none;border:0;position:relative;flex:0 0 auto}
+.tb-ic svg{width:23px;height:23px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.badge{position:absolute;top:2px;left:2px;min-width:15px;height:15px;border-radius:8px;background:var(--red);
+  color:#fff;font-size:9.5px;font-weight:700;display:grid;place-items:center;padding:0 3px;border:1.5px solid var(--bg)}
+.avatar{width:28px;height:28px;border-radius:50%;display:grid;place-items:center;font-size:12px;font-weight:700;
+  background:linear-gradient(145deg,#2b6f8f,#1d4a63);color:#dff3ff;flex:0 0 auto}
+/* category tabs */
+.tabs{display:flex;gap:0;overflow-x:auto;scrollbar-width:none;flex:0 0 auto;border-bottom:1px solid transparent;
+  -webkit-mask-image:linear-gradient(to left,#000 88%,rgba(0,0,0,.25) 96%,transparent 100%);
+  mask-image:linear-gradient(to left,#000 88%,rgba(0,0,0,.25) 96%,transparent 100%)}
+.tabs::-webkit-scrollbar{display:none}
+.tab{flex:0 0 auto;padding:11px 16px 9px;font-size:15px;color:var(--sub);position:relative;white-space:nowrap}
+.tab.on{color:var(--red);font-weight:700}
+.tab.on::after{content:"";position:absolute;bottom:0;right:0;left:0;height:2.5px;background:var(--red);border-radius:2px}
+/* feed card */
+.card{display:block}
+.thumb{position:relative;width:100%;aspect-ratio:16/9;overflow:hidden;background:#181818}
+.thumb img{width:100%;height:100%;object-fit:cover;display:block}
+.dur{position:absolute;bottom:8px;left:8px;background:rgba(0,0,0,.82);color:#fff;font-size:11.5px;
+  font-weight:600;padding:1.5px 5px;border-radius:4px;letter-spacing:.2px}
+.live{position:absolute;bottom:8px;left:8px;background:#cc0000;color:#fff;font-size:11px;font-weight:700;
+  padding:1.5px 6px;border-radius:4px}
+.cinfo{display:flex;gap:12px;padding:11px 12px 18px;align-items:flex-start}
+.chav{width:36px;height:36px;border-radius:50%;flex:0 0 auto;display:grid;place-items:center;
+  font-size:14px;font-weight:700;overflow:hidden}
+.cinfo .txt{flex:1;min-width:0}
+.cinfo .t{font-size:15px;font-weight:500;line-height:1.42;margin:0 0 5px;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.cinfo .m{font-size:12.5px;color:var(--sub);display:flex;align-items:center;gap:5px;flex-wrap:wrap}
+.dotsep{width:3px;height:3px;border-radius:50%;background:var(--sub2);display:inline-block}
+.more{width:22px;height:22px;flex:0 0 auto;margin-top:2px;color:var(--text)}
+.more svg{width:20px;height:20px;fill:currentColor}
+/* bottom nav */
+.nav{flex:0 0 auto;display:flex;justify-content:space-around;align-items:center;background:#0f0f0f;
+  border-top:1px solid #242424;padding:7px 2px 9px}
+.nav a{display:flex;flex-direction:column;align-items:center;gap:4px;color:var(--sub);text-decoration:none;
+  font-size:10px;width:74px;font-weight:500}
+.nav a svg{width:24px;height:24px;fill:currentColor}
+.nav a.on{color:#fff}
+.nav a.on span{color:#fff}
+/* search */
+.sbar{display:flex;direction:ltr;align-items:center;gap:12px;padding:6px 12px 10px;flex:0 0 auto}
+.sbar .sfield{direction:rtl}
+.sfield{flex:1;display:flex;align-items:center;gap:10px;background:var(--raised);border-radius:20px;
+  padding:9px 14px;font-size:14px;color:var(--text)}
+.sfield svg{width:19px;height:19px;stroke:var(--sub);fill:none;stroke-width:1.8;stroke-linecap:round}
+.srow{display:flex;align-items:center;gap:14px;padding:11px 16px;font-size:14px}
+.srow svg{width:19px;height:19px;stroke:var(--sub);fill:none;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+.srow .hint{color:var(--sub2);font-size:12px;margin-inline-start:auto}
+/* channel strip */
+.strip{display:flex;gap:16px;overflow-x:auto;padding:6px 14px 14px;scrollbar-width:none;flex:0 0 auto}
+.strip::-webkit-scrollbar{display:none}
+.chipch{display:flex;flex-direction:column;align-items:center;gap:6px;flex:0 0 auto;width:64px}
+.chipch .c{width:52px;height:52px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:17px}
+.chipch span{font-size:11px;color:var(--sub);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:64px}
+.chipch.on .c{outline:2px solid var(--text);outline-offset:2px}
+.chipch.on span{color:var(--text)}
+.sechead{font-size:15px;font-weight:700;padding:4px 14px 10px}
+/* player */
+.pstage{position:relative;width:100%;aspect-ratio:16/9;background:#000;flex:0 0 auto}
+.pstage img{width:100%;height:100%;object-fit:cover;opacity:.85}
+.pshade{position:absolute;inset:0;background:linear-gradient(180deg,rgba(0,0,0,.55),transparent 40%,rgba(0,0,0,.65))}
+.ptop{position:absolute;top:0;left:0;right:0;display:flex;direction:ltr;align-items:center;
+  justify-content:space-between;padding:6px 8px;z-index:4}
+.ptop .ib{width:34px;height:34px;display:grid;place-items:center;color:#fff;background:none;border:0}
+.ptop .ib svg{width:21px;height:21px;stroke:#fff;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.pmid{position:absolute;inset:0;display:grid;place-items:center}
+.pmid .pp{width:54px;height:54px;border-radius:50%;background:rgba(0,0,0,.45);display:grid;place-items:center}
+.pmid svg{width:20px;height:20px;fill:#fff;margin-inline-start:3px}
+.pbot{position:absolute;bottom:0;left:0;right:0;padding:0 12px 8px}
+.seek{height:3px;background:rgba(255,255,255,.32);border-radius:2px;position:relative;margin-bottom:7px}
+.seek .buf{position:absolute;top:0;bottom:0;right:0;width:66%;background:rgba(255,255,255,.25);border-radius:2px}
+.seek .pl{position:absolute;top:0;bottom:0;right:0;width:36%;background:var(--red);border-radius:2px}
+.seek .knob{position:absolute;top:50%;right:36%;transform:translate(50%,-50%);width:11px;height:11px;border-radius:50%;background:var(--red)}
+.ctrls{display:flex;align-items:center;justify-content:space-between;color:#fff}
+.ctrls .g{display:flex;align-items:center;gap:15px}
+.ctrls svg{width:19px;height:19px;fill:#fff}
+.ctrls .st{fill:none;stroke:#fff;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.ptime{font-size:11.5px;color:#fff;opacity:.95}
+.qchip{font-size:10.5px;font-weight:700;border:1px solid rgba(255,255,255,.55);border-radius:4px;padding:1px 5px}
+.pmeta{padding:12px 14px 6px}
+.pmeta .t{font-size:15.5px;font-weight:600;line-height:1.45;margin:0 0 6px}
+.pmeta .m{font-size:12.5px;color:var(--sub)}
+.prow{display:flex;align-items:center;gap:10px;padding:8px 14px 12px}
+.prow .nm{flex:1;min-width:0}
+.prow .nm b{display:block;font-size:13.5px;font-weight:600}
+.prow .nm span{font-size:11.5px;color:var(--sub)}
+.btn-sub{background:#f1f1f1;color:#0f0f0f;border:0;border-radius:18px;padding:8px 15px;font-size:12.5px;
+  font-weight:700;font-family:inherit}
+.btn-sub.on{background:#272727;color:var(--text)}
+.actions{display:flex;gap:7px;padding:2px 12px 12px;overflow-x:auto;scrollbar-width:none}
+.actions::-webkit-scrollbar{display:none}
+.act{flex:0 0 auto;display:flex;align-items:center;gap:6px;background:var(--raised);border-radius:18px;
+  padding:7px 11px;font-size:12px;color:var(--text);white-space:nowrap}
+.act svg{width:17px;height:17px;fill:currentColor}
+.act.stroke svg{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.act.split{padding:0;overflow:hidden}
+.act.split .a{display:flex;align-items:center;gap:6px;padding:7px 11px}
+.act.split .b{padding:7px 10px;border-inline-start:1px solid #3a3a3a}
+.desc{margin:0 14px 12px;background:var(--raised);border-radius:12px;padding:11px 13px;font-size:12.5px;line-height:1.65;color:#dcdcdc}
+.desc .h{display:flex;gap:8px;color:var(--sub);font-size:12px;margin-bottom:6px}
+.desc .more2{color:var(--text);font-weight:600;margin-top:5px;display:inline-block}
+/* comments */
+.cmt{display:flex;gap:10px;padding:2px 14px 14px}
+.cmt .av{width:28px;height:28px;border-radius:50%;background:#3a3a3a;display:grid;place-items:center;font-size:11px;color:#cfcfcf;flex:0 0 auto}
+.cmt .body{flex:1;font-size:12.5px;line-height:1.6}
+.cmt .body .n{color:var(--sub);font-size:11.5px}
+/* profile / settings */
+.acctline{display:flex;gap:13px;padding:14px 16px 14px;align-items:flex-start}
+.acctline .ico{width:44px;height:44px;border-radius:50%;background:#2a2a2a;display:grid;place-items:center;color:var(--sub);flex:0 0 auto}
+.acctline .ico svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.7;stroke-linecap:round}
+.acctline .tx b{display:block;font-size:15px;margin-bottom:4px}
+.acctline .tx span{font-size:12px;color:var(--sub);line-height:1.6}
+.importcard{display:flex;align-items:center;gap:12px;margin:0 14px 16px;padding:13px 14px;
+  background:var(--raised);border-radius:12px}
+.importcard .ic2{width:34px;height:34px;border-radius:50%;background:#2f2f2f;display:grid;place-items:center;color:var(--text);flex:0 0 auto}
+.importcard .ic2 svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.importcard .tx2{flex:1;min-width:0}
+.importcard .tx2 b{display:block;font-size:13.5px;margin-bottom:3px}
+.importcard .tx2 span{font-size:11.5px;color:var(--sub)}
+.importcard .chev{color:var(--sub);display:grid;place-items:center}
+.importcard .chev svg{width:18px;height:18px;stroke:currentColor;fill:none;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+
+.prof{display:flex;align-items:center;gap:14px;padding:14px 16px 12px}
+.prof .big{width:52px;height:52px;border-radius:50%;background:#2a2a2a;display:grid;place-items:center;color:var(--sub)}
+.prof .big svg{width:24px;height:24px;stroke:currentColor;fill:none;stroke-width:1.7}
+.prof .nm{flex:1}
+.prof .nm b{display:block;font-size:16px;margin-bottom:3px}
+.prof .nm span{font-size:12px;color:var(--sub);line-height:1.5}
+.gbtn{background:#f1f1f1;color:#0f0f0f;border:0;border-radius:18px;padding:9px 15px;font-size:12.5px;font-weight:700;font-family:inherit}
+.warn{margin:0 14px 14px;padding:12px 13px;border-radius:12px;background:rgba(255,179,71,.08);
+  border:1px solid rgba(255,179,71,.3);font-size:11.8px;line-height:1.65;color:#ffd9a3}
+.warn b{color:#ffb347}
+.srow2{display:flex;align-items:center;gap:12px;padding:13px 16px;font-size:13.5px;border-bottom:1px solid #1f1f1f}
+.srow2:last-child{border-bottom:0}
+.srow2 .ic{width:26px;height:26px;display:grid;place-items:center;color:var(--sub)}
+.srow2 .ic svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.srow2 .lbl{flex:1}
+.srow2 .val{font-size:12px;color:var(--sub)}
+.sw{width:38px;height:22px;border-radius:11px;background:#3a3a3a;position:relative;flex:0 0 auto}
+.sw.on{background:#f1f1f1}
+.sw::after{content:"";position:absolute;top:2.5px;right:2.5px;width:17px;height:17px;border-radius:50%;background:#8f8f8f}
+.sw.on::after{right:auto;left:2.5px;background:#0f0f0f}
+.foot{text-align:center;font-size:10.5px;color:var(--sub2);padding:10px 20px 24px;line-height:1.7}
+/* live web bits */
+.embedbox{position:absolute;inset:0;background:#000;z-index:1}
+.embedbox iframe{width:100%;height:100%;border:0}
+.banner{margin:0 14px 12px;padding:10px 12px;border-radius:10px;background:#1c1c1c;font-size:11.5px;
+  line-height:1.6;color:var(--sub)}
+.banner b{color:#ff5b4a}
+body.weblive{width:100vw;max-width:100vw;overflow-x:hidden}
+body.weblive .screen{width:100vw;max-width:520px;height:100dvh}
+body.weblive .ptop{background:linear-gradient(180deg,rgba(0,0,0,.6),rgba(0,0,0,0))}
+</style>
+</head>
+<body>
+<div class="screen" id="screen">
+
+  <div class="status">
+    <span>9:41</span>
+    <div class="r"><div class="sig"><i></i><i></i><i></i><i></i></div><span style="font-size:9.5px">4G</span><div class="batt"></div></div>
+  </div>
+
+  <!-- ================= HOME ================= -->
+  <section data-screen="home" style="display:flex;flex-direction:column;flex:1;min-height:0">
+    <div class="topbar">
+      <div class="brand">
+        <div class="ytmark"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div>
+        <b>Lite YouTube</b>
+      </div>
+      <button class="tb-ic"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.7 21a2 2 0 01-3.4 0"/></svg><span class="badge">3</span></button>
+      <button class="tb-ic" data-go="search"><svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg></button>
+      <div class="avatar">و</div>
+    </div>
+
+    <div class="tabs">
+      <span class="tab on">الرئيسية</span><span class="tab">مخصص</span><span class="tab">ألعاب</span>
+      <span class="tab">موسيقى</span><span class="tab">قوائم</span><span class="tab">مباشر</span>
+    </div>
+
+    <div class="scroll">
+      <div class="banner" id="webbanner" style="display:none">
+        <b>معاينة ويب:</b> المشغّل هنا هو مشغّل يوتيوب الرسمي، فالإعلانات بتظهر. النسخة اللي من غير إعلانات هي التطبيق.
+      </div>
+
+      <a class="card" data-go="player">
+        <div class="thumb">
+          <img src="https://i.ytimg.com/vi/Me_3qbtDeRQ/hq720.jpg" alt="">
+          <span class="dur">45:49</span>
+        </div>
+        <div class="cinfo">
+          <div class="chav" style="background:linear-gradient(145deg,#1f7a63,#0d3a2c);color:#d9fff2">ب</div>
+          <div class="txt">
+            <p class="t">16 سهم تحت الميكروسكوب: دعوم وأهداف قبل ما السنة تقفل</p>
+            <div class="m"><span>بورصة في كومنت</span><span class="dotsep"></span><span>5.1 ألف مشاهدة</span><span class="dotsep"></span><span>قبل 22 ساعة</span></div>
+          </div>
+          <span class="more"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg></span>
+        </div>
+      </a>
+
+      <a class="card" data-go="player">
+        <div class="thumb">
+          <img src="https://i.ytimg.com/vi/FvnI3RroK-E/hq720.jpg" alt="">
+          <span class="dur">8:12</span>
+        </div>
+        <div class="cinfo">
+          <div class="chav" style="background:linear-gradient(145deg,#8a3b32,#2a1414);color:#ffe3df">O</div>
+          <div class="txt">
+            <p class="t">ملخص وأهداف مباراة الأهلي وبترول أسيوط 4-1 — الجولة 11 من دوري ORA</p>
+            <div class="m"><span>ON Sport</span><span class="dotsep"></span><span>312 ألف مشاهدة</span><span class="dotsep"></span><span>قبل 4 أيام</span></div>
+          </div>
+          <span class="more"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg></span>
+        </div>
+      </a>
+
+      <a class="card" data-go="player">
+        <div class="thumb">
+          <img src="https://i.ytimg.com/vi/vWcXhoJMZRk/hq720.jpg" alt="">
+          <span class="dur">14:37</span>
+        </div>
+        <div class="cinfo">
+          <div class="chav" style="background:linear-gradient(145deg,#2b6f9e,#0d1e2f);color:#dff3ff">س</div>
+          <div class="txt">
+            <p class="t">ماذا انخفضت البورصة وما الأسهم الجديرة بالمتابعة؟</p>
+            <div class="m"><span>السهم</span><span class="dotsep"></span><span>88 ألف مشاهدة</span><span class="dotsep"></span><span>قبل أسبوع</span></div>
+          </div>
+          <span class="more"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg></span>
+        </div>
+      </a>
+
+      <a class="card" data-go="player">
+        <div class="thumb">
+          <img src="https://i.ytimg.com/vi/JF_HRsrFEPI/hq720.jpg" alt="">
+          <span class="dur">1:02:14</span>
+        </div>
+        <div class="cinfo">
+          <div class="chav" style="background:linear-gradient(145deg,#8a6a24,#241a09);color:#fff3d6">م</div>
+          <div class="txt">
+            <p class="t">سورة الكهف — ماهر المعيقلي</p>
+            <div class="m"><span>ماهر المعيقلي</span><span class="dotsep"></span><span>2.4 مليون مشاهدة</span><span class="dotsep"></span><span>قبل 3 أسابيع</span></div>
+          </div>
+          <span class="more"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg></span>
+        </div>
+      </a>
+    </div>
+
+    <nav class="nav">
+      <a href="#" data-go="home" class="on"><svg viewBox="0 0 24 24"><path d="M12 3.4 3.8 9.9V20a1 1 0 0 0 1 1h4.6v-5.6h5.2V21h4.6a1 1 0 0 0 1-1V9.9z"/></svg><span>الرئيسية</span></a>
+      <a href="#" data-go="subs"><svg viewBox="0 0 24 24"><path d="M4 6.5h16v2.2H4zM4 11h16v2.2H4zM4 15.5h9V20H4z"/><path d="M16.5 15.2v5.3l4.2-2.6z"/></svg><span>الاشتراكات</span></a>
+      <a href="#" data-go="you"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.6 20.5c0-3.7 3.3-5.9 7.4-5.9s7.4 2.2 7.4 5.9z"/></svg><span>أنت</span></a>
+      <a href="#" data-go="settings"><svg viewBox="0 0 24 24"><path d="M4 7h16v2H4zM4 15h16v2H4z"/><circle cx="9" cy="8" r="2.4" fill="#0f0f0f"/><circle cx="15" cy="16" r="2.4" fill="#0f0f0f"/></svg><span>الإعدادات</span></a>
+    </nav>
+  </section>
+
+  <!-- ================= SEARCH ================= -->
+  <section data-screen="search" style="display:none;flex-direction:column;flex:1;min-height:0">
+    <div class="sbar">
+      <button class="tb-ic" data-go="home"><svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"/></svg></button>
+      <div class="sfield">
+        <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="M20 20l-3.6-3.6"/></svg>
+        <span style="flex:1">البورصة المصرية</span>
+        <svg viewBox="0 0 24 24" style="width:16px;height:16px"><path d="M6 6l12 12M18 6L6 18"/></svg>
+      </div>
+      <button class="tb-ic"><svg viewBox="0 0 24 24"><rect x="9" y="3" width="6" height="11" rx="3"/><path d="M5 11a7 7 0 0014 0"/><path d="M12 18v3"/></svg></button>
+      <div class="avatar">و</div>
+    </div>
+
+    <div class="tabs">
+      <span class="tab on">الكل</span><span class="tab">قنوات</span><span class="tab">مباشر</span><span class="tab">هذا الأسبوع</span>
+    </div>
+
+    <div class="scroll">
+      <a class="card" data-go="player">
+        <div class="thumb">
+          <img src="https://i.ytimg.com/vi/Me_3qbtDeRQ/hq720.jpg" alt="">
+          <span class="dur">45:49</span>
+        </div>
+        <div class="cinfo">
+          <div class="chav" style="background:linear-gradient(145deg,#1f7a63,#0d3a2c);color:#d9fff2">ب</div>
+          <div class="txt">
+            <p class="t">16 سهم تحت الميكروسكوب: دعوم وأهداف قبل ما السنة تقفل</p>
+            <div class="m"><span>بورصة في كومنت</span><span class="dotsep"></span><span>5.1 ألف مشاهدة</span><span class="dotsep"></span><span>قبل 22 ساعة</span></div>
+          </div>
+          <span class="more"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg></span>
+        </div>
+      </a>
+
+      <a class="card" data-go="player">
+        <div class="thumb">
+          <img src="https://i.ytimg.com/vi/KmKmhcrWxoY/hq720.jpg" alt="">
+          <span class="dur">27:05</span>
+        </div>
+        <div class="cinfo">
+          <div class="chav" style="background:linear-gradient(145deg,#3b2b6f,#171029);color:#e2dbff">F</div>
+          <div class="txt">
+            <p class="t">البورصة المصرية — تحليل أهم الأسهم ومؤشر EGX30</p>
+            <div class="m"><span>Faisal Brokerage</span><span class="dotsep"></span><span>41 ألف مشاهدة</span><span class="dotsep"></span><span>قبل شهر</span></div>
+          </div>
+          <span class="more"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg></span>
+        </div>
+      </a>
+
+      <div class="sechead" style="padding-top:2px">قنوات</div>
+      <div class="prow" style="border-bottom:1px solid #1f1f1f">
+        <div class="chav" style="background:linear-gradient(145deg,#1f7a63,#0d3a2c);color:#d9fff2;width:40px;height:40px">ب</div>
+        <div class="nm"><b>بورصة في كومنت</b><span>128 ألف مشترك</span></div>
+        <button class="btn-sub on">مشترك</button>
+      </div>
+
+      <a class="card" data-go="player">
+        <div class="thumb">
+          <img src="https://i.ytimg.com/vi/vWcXhoJMZRk/hq720.jpg" alt="">
+          <span class="dur">14:37</span>
+        </div>
+        <div class="cinfo">
+          <div class="chav" style="background:linear-gradient(145deg,#2b6f9e,#0d1e2f);color:#dff3ff">س</div>
+          <div class="txt">
+            <p class="t">ماذا انخفضت البورصة وما الأسهم الجديرة بالمتابعة؟</p>
+            <div class="m"><span>السهم</span><span class="dotsep"></span><span>88 ألف مشاهدة</span><span class="dotsep"></span><span>قبل أسبوع</span></div>
+          </div>
+          <span class="more"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg></span>
+        </div>
+      </a>
+    </div>
+
+    <nav class="nav">
+      <a href="#" data-go="home"><svg viewBox="0 0 24 24"><path d="M12 3.4 3.8 9.9V20a1 1 0 0 0 1 1h4.6v-5.6h5.2V21h4.6a1 1 0 0 0 1-1V9.9z"/></svg><span>الرئيسية</span></a>
+      <a href="#" data-go="subs"><svg viewBox="0 0 24 24"><path d="M4 6.5h16v2.2H4zM4 11h16v2.2H4zM4 15.5h9V20H4z"/><path d="M16.5 15.2v5.3l4.2-2.6z"/></svg><span>الاشتراكات</span></a>
+      <a href="#" data-go="you"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.6 20.5c0-3.7 3.3-5.9 7.4-5.9s7.4 2.2 7.4 5.9z"/></svg><span>أنت</span></a>
+      <a href="#" data-go="settings"><svg viewBox="0 0 24 24"><path d="M4 7h16v2H4zM4 15h16v2H4z"/><circle cx="9" cy="8" r="2.4" fill="#0f0f0f"/><circle cx="15" cy="16" r="2.4" fill="#0f0f0f"/></svg><span>الإعدادات</span></a>
+    </nav>
+  </section>
+
+  <!-- ================= SUBS ================= -->
+  <section data-screen="subs" style="display:none;flex-direction:column;flex:1;min-height:0">
+    <div class="topbar">
+      <b style="font-size:19px;flex:1">الاشتراكات</b>
+      <button class="tb-ic"><svg viewBox="0 0 24 24"><path d="M12 5v14M5 12h14"/></svg></button>
+      <button class="tb-ic"><svg viewBox="0 0 24 24"><path d="M4 6h16M7 12h10M10 18h4"/></svg></button>
+      <div class="avatar">و</div>
+    </div>
+
+    <div class="strip">
+      <div class="chipch on"><div class="c" style="background:#2a2a2a;color:#ddd">الكل</div><span>الكل</span></div>
+      <div class="chipch"><div class="c" style="background:linear-gradient(145deg,#1f7a63,#0d3a2c);color:#d9fff2">ب</div><span>بورصة</span></div>
+      <div class="chipch"><div class="c" style="background:linear-gradient(145deg,#8a3b32,#2a1414);color:#ffe3df">O</div><span>ON Sport</span></div>
+      <div class="chipch"><div class="c" style="background:linear-gradient(145deg,#2b6f9e,#0d1e2f);color:#dff3ff">س</div><span>السهم</span></div>
+      <div class="chipch"><div class="c" style="background:linear-gradient(145deg,#8a6a24,#241a09);color:#fff3d6">م</div><span>المعيقلي</span></div>
+    </div>
+
+    <div class="scroll">
+      <div class="sechead">اليوم</div>
+      <a class="card" data-go="player">
+        <div class="thumb">
+          <img src="https://i.ytimg.com/vi/Me_3qbtDeRQ/hq720.jpg" alt="">
+          <span class="dur">45:49</span>
+        </div>
+        <div class="cinfo">
+          <div class="chav" style="background:linear-gradient(145deg,#1f7a63,#0d3a2c);color:#d9fff2">ب</div>
+          <div class="txt">
+            <p class="t">16 سهم تحت الميكروسكوب: دعوم وأهداف قبل ما السنة تقفل</p>
+            <div class="m"><span>بورصة في كومنت</span><span class="dotsep"></span><span>5.1 ألف مشاهدة</span><span class="dotsep"></span><span>قبل 22 ساعة</span></div>
+          </div>
+          <span class="more"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg></span>
+        </div>
+      </a>
+
+      <div class="sechead">أمس</div>
+      <a class="card" data-go="player">
+        <div class="thumb">
+          <img src="https://i.ytimg.com/vi/-FxEYa8joK8/hq720.jpg" alt="">
+          <span class="dur">38:20</span>
+        </div>
+        <div class="cinfo">
+          <div class="chav" style="background:linear-gradient(145deg,#8a6a24,#241a09);color:#fff3d6">ع</div>
+          <div class="txt">
+            <p class="t">سورة الكهف — مشاري راشد العفاسي</p>
+            <div class="m"><span>العفاسي</span><span class="dotsep"></span><span>1.8 مليون مشاهدة</span><span class="dotsep"></span><span>قبل يوم</span></div>
+          </div>
+          <span class="more"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg></span>
+        </div>
+      </a>
+
+      <a class="card" data-go="player">
+        <div class="thumb">
+          <img src="https://i.ytimg.com/vi/FvnI3RroK-E/hq720.jpg" alt="">
+          <span class="dur">8:12</span>
+        </div>
+        <div class="cinfo">
+          <div class="chav" style="background:linear-gradient(145deg,#8a3b32,#2a1414);color:#ffe3df">O</div>
+          <div class="txt">
+            <p class="t">ملخص وأهداف مباراة الأهلي وبترول أسيوط 4-1</p>
+            <div class="m"><span>ON Sport</span><span class="dotsep"></span><span>312 ألف مشاهدة</span><span class="dotsep"></span><span>قبل 4 أيام</span></div>
+          </div>
+          <span class="more"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg></span>
+        </div>
+      </a>
+    </div>
+
+    <nav class="nav">
+      <a href="#" data-go="home"><svg viewBox="0 0 24 24"><path d="M12 3.4 3.8 9.9V20a1 1 0 0 0 1 1h4.6v-5.6h5.2V21h4.6a1 1 0 0 0 1-1V9.9z"/></svg><span>الرئيسية</span></a>
+      <a href="#" data-go="subs" class="on"><svg viewBox="0 0 24 24"><path d="M4 6.5h16v2.2H4zM4 11h16v2.2H4zM4 15.5h9V20H4z"/><path d="M16.5 15.2v5.3l4.2-2.6z"/></svg><span>الاشتراكات</span></a>
+      <a href="#" data-go="you"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.6 20.5c0-3.7 3.3-5.9 7.4-5.9s7.4 2.2 7.4 5.9z"/></svg><span>أنت</span></a>
+      <a href="#" data-go="settings"><svg viewBox="0 0 24 24"><path d="M4 7h16v2H4zM4 15h16v2H4z"/><circle cx="9" cy="8" r="2.4" fill="#0f0f0f"/><circle cx="15" cy="16" r="2.4" fill="#0f0f0f"/></svg><span>الإعدادات</span></a>
+    </nav>
+  </section>
+
+  <!-- ================= PLAYER ================= -->
+  <section data-screen="player" style="display:none;flex-direction:column;flex:1;min-height:0">
+    <div class="pstage" id="pstage">
+      <img src="https://i.ytimg.com/vi/Me_3qbtDeRQ/hq720.jpg" alt="">
+      <div class="pshade"></div>
+      <div class="ptop">
+        <button class="ib" data-go="home"><svg viewBox="0 0 24 24"><path d="M10 6l6 6-6 6"/></svg></button>
+        <button class="ib"><svg viewBox="0 0 24 24"><rect x="3" y="4" width="18" height="13" rx="2"/><path d="M8 21h8"/></svg></button>
+      </div>
+      <div class="pmid"><div class="pp"><svg viewBox="0 0 24 24"><path d="M8 5v14l11-7z"/></svg></div></div>
+      <div class="pbot">
+        <div class="seek"><div class="buf"></div><div class="pl"></div><div class="knob"></div></div>
+        <div class="ctrls">
+          <div class="g">
+            <svg viewBox="0 0 24 24"><path d="M7 5v14l10-7z"/></svg>
+            <svg viewBox="0 0 24 24"><path d="M6 6l8 6-8 6zM17 6v12"/></svg>
+          </div>
+          <span class="ptime" dir="ltr">1:24 / 45:49</span>
+          <div class="g">
+            <span class="qchip">1080p</span>
+            <span style="font-size:11.5px;font-weight:700">1x</span>
+            <svg viewBox="0 0 24 24" class="st"><rect x="3" y="5" width="18" height="13" rx="2"/><rect x="12" y="11" width="7" height="5" rx="1"/></svg>
+            <svg viewBox="0 0 24 24" class="st"><path d="M4 9V5h4M20 9V5h-4M4 15v4h4M20 15v4h-4"/></svg>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="scroll">
+      <div class="pmeta">
+        <p class="t">16 سهم تحت الميكروسكوب: دعوم وأهداف قبل ما السنة تقفل</p>
+        <div class="m">5.1 ألف مشاهدة · قبل 22 ساعة</div>
+      </div>
+
+      <div class="prow">
+        <div class="chav" style="background:linear-gradient(145deg,#1f7a63,#0d3a2c);color:#d9fff2;width:34px;height:34px">ب</div>
+        <div class="nm"><b>بورصة في كومنت</b><span>128 ألف مشترك</span></div>
+        <button class="btn-sub on">مشترك</button>
+        <button class="tb-ic"><svg viewBox="0 0 24 24"><path d="M18 8a6 6 0 10-12 0c0 7-3 9-3 9h18s-3-2-3-9"/></svg></button>
+      </div>
+
+      <div class="actions">
+        <span class="act split"><span class="a"><svg viewBox="0 0 24 24" style="fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round"><path d="M7 10v10H4V10z"/><path d="M7 10l4.5-6.5a1.6 1.6 0 0 1 2.9.9V9h4.1a1.7 1.7 0 0 1 1.7 2l-1.2 6.4a2.2 2.2 0 0 1-2.2 1.8H7z"/></svg>1.2 ألف</span><span class="b"><svg viewBox="0 0 24 24" style="width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:1.8"><path d="M17 14V4h3v10z"/><path d="M17 14l-4.5 6.5a1.6 1.6 0 0 1-2.9-.9V15H5.5a1.7 1.7 0 0 1-1.7-2l1.2-6.4A2.2 2.2 0 0 1 7.2 4.8H17z"/></svg></span></span>
+        <span class="act stroke"><svg viewBox="0 0 24 24"><path d="M12 16V5"/><path d="M8 9l4-4 4 4"/><path d="M5 19h14"/></svg>مشاركة</span>
+        <span class="act stroke"><svg viewBox="0 0 24 24"><path d="M6 4h12v16l-6-4-6 4z"/></svg>حفظ</span>
+        <span class="act stroke"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="13" rx="2"/><rect x="12" y="11" width="7" height="5" rx="1"/></svg>خلفية</span>
+      </div>
+
+      <div class="desc">
+        <div class="h"><span>5.1 ألف مشاهدة · قبل 22 ساعة</span></div>
+        ملخص جلسة الأربعاء: 16 سهم تحت الميكروسكوب، دعوم ومقاومات وأهداف قبل ما السنة تقفل. الأرقام كلها من إغلاق اليوم.
+        <span class="more2">...المزيد</span>
+      </div>
+
+      <div class="sechead">التعليقات · 84</div>
+      <div class="cmt">
+        <div class="av">م</div>
+        <div class="body">
+          <div class="n">محمود · قبل ساعة</div>
+          شرح مرتب، بس ياريت توضيح أكتر عن سهم الكابلات.
+        </div>
+      </div>
+
+      <div class="sechead">التالي</div>
+      <a class="card" data-go="player">
+        <div class="thumb">
+          <img src="https://i.ytimg.com/vi/vWcXhoJMZRk/hq720.jpg" alt="">
+          <span class="dur">14:37</span>
+        </div>
+        <div class="cinfo">
+          <div class="chav" style="background:linear-gradient(145deg,#2b6f9e,#0d1e2f);color:#dff3ff">س</div>
+          <div class="txt">
+            <p class="t">ماذا انخفضت البورصة وما الأسهم الجديرة بالمتابعة؟</p>
+            <div class="m"><span>السهم</span><span class="dotsep"></span><span>88 ألف مشاهدة</span></div>
+          </div>
+          <span class="more"><svg viewBox="0 0 24 24"><circle cx="12" cy="5" r="1.9"/><circle cx="12" cy="12" r="1.9"/><circle cx="12" cy="19" r="1.9"/></svg></span>
+        </div>
+      </a>
+    </div>
+  </section>
+
+
+  <!-- ================= YOU ================= -->
+  <section data-screen="you" style="display:none;flex-direction:column;flex:1;min-height:0">
+    <div class="topbar"><b style="font-size:19px;flex:1">أنت</b></div>
+    <div class="scroll">
+      <div class="acctline">
+        <div class="ico"><svg viewBox="0 0 24 24"><circle cx="12" cy="9" r="3.6"/><path d="M5 20c0-3.6 3.1-5.6 7-5.6s7 2 7 5.6"/></svg></div>
+        <div class="tx">
+          <b>غير مسجل الدخول</b>
+          <span>سجّل الدخول باشتراكاتك تظهر هنا، وبتحصل على قوائم التشغيل وقنواتك.</span>
+        </div>
+      </div>
+      <div class="importcard" data-go="signin">
+        <div class="ic2"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v8"/><path d="M8 12h8"/></svg></div>
+        <div class="tx2"><b>تسجيل الدخول إلى يوتيوب</b><span>تفتح صفحة جوجل الرسمية داخل التطبيق</span></div>
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></span>
+      </div>
+      <div class="importcard">
+        <div class="ic2"><svg viewBox="0 0 24 24"><path d="M12 15V4"/><path d="M8 8l4-4 4 4"/><path d="M5 19h14"/></svg></div>
+        <div class="tx2"><b>استيراد الاشتراكات</b><span>ملف subscriptions.csv من Google Takeout</span></div>
+        <span class="chev"><svg viewBox="0 0 24 24"><path d="M14 6l-6 6 6 6"/></svg></span>
+      </div>
+    </div>
+    <nav class="nav">
+      <a href="#" data-go="home"><svg viewBox="0 0 24 24"><path d="M12 3.4 3.8 9.9V20a1 1 0 0 0 1 1h4.6v-5.6h5.2V21h4.6a1 1 0 0 0 1-1V9.9z"/></svg><span>الرئيسية</span></a>
+      <a href="#" data-go="subs"><svg viewBox="0 0 24 24"><path d="M4 6.5h16v2.2H4zM4 11h16v2.2H4zM4 15.5h9V20H4z"/><path d="M16.5 15.2v5.3l4.2-2.6z"/></svg><span>الاشتراكات</span></a>
+      <a href="#" data-go="you" class="on"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.6 20.5c0-3.7 3.3-5.9 7.4-5.9s7.4 2.2 7.4 5.9z"/></svg><span>أنت</span></a>
+      <a href="#" data-go="settings"><svg viewBox="0 0 24 24"><path d="M4 7h16v2H4zM4 15h16v2H4z"/><circle cx="9" cy="8" r="2.4" fill="#0f0f0f"/><circle cx="15" cy="16" r="2.4" fill="#0f0f0f"/></svg><span>الإعدادات</span></a>
+    </nav>
+  </section>
+
+  <!-- ================= SETTINGS ================= -->
+  <section data-screen="settings" style="display:none;flex-direction:column;flex:1;min-height:0">
+    <div class="topbar"><b style="font-size:19px;flex:1">الإعدادات</b></div>
+    <div class="scroll">
+      <div style="background:var(--raised);margin:14px;border-radius:12px;overflow:hidden">
+        <div class="srow2"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6 6l12 12"/></svg></span><span class="lbl">إزالة الإعلانات</span><span class="sw on"></span></div>
+        <div class="srow2"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="13" rx="2"/><rect x="12" y="11" width="7" height="5" rx="1"/></svg></span><span class="lbl">التشغيل في الخلفية</span><span class="sw on"></span></div>
+        <div class="srow2"><span class="ic"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="12" rx="2"/><path d="M8 21h8"/></svg></span><span class="lbl">الجودة الافتراضية</span><span class="val">720p</span></div>
+        <div class="srow2"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M3.5 12h17"/><path d="M12 3.5c2.6 2.4 4 5.3 4 8.5s-1.4 6.1-4 8.5c-2.6-2.4-4-5.3-4-8.5s1.4-6.1 4-8.5z"/></svg></span><span class="lbl">اللغة</span><span class="val">حسب التلفون</span></div>
+        <div class="srow2"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 14.5A8.5 8.5 0 019.5 4a8.5 8.5 0 1010.5 10.5z"/></svg></span><span class="lbl">المظهر</span><span class="val">داكن</span></div>
+        <div class="srow2"><span class="ic"><svg viewBox="0 0 24 24"><path d="M20 12a8 8 0 10-8 8"/><path d="M20 5v5h-5"/></svg></span><span class="lbl">تحديث المحرّك تلقائيًا</span><span class="sw on"></span></div>
+        <div class="srow2"><span class="ic"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 8v5"/><path d="M12 16h.01"/></svg></span><span class="lbl">عن التطبيق</span><span class="val">1.0.0</span></div>
+      </div>
+      <div class="foot">Lite YouTube 1.0.0<br>محرّك الاستخراج: NewPipeExtractor 0.27.2</div>
+    </div>
+    <nav class="nav">
+      <a href="#" data-go="home"><svg viewBox="0 0 24 24"><path d="M12 3.4 3.8 9.9V20a1 1 0 0 0 1 1h4.6v-5.6h5.2V21h4.6a1 1 0 0 0 1-1V9.9z"/></svg><span>الرئيسية</span></a>
+      <a href="#" data-go="subs"><svg viewBox="0 0 24 24"><path d="M4 6.5h16v2.2H4zM4 11h16v2.2H4zM4 15.5h9V20H4z"/><path d="M16.5 15.2v5.3l4.2-2.6z"/></svg><span>الاشتراكات</span></a>
+      <a href="#" data-go="you"><svg viewBox="0 0 24 24"><circle cx="12" cy="8.4" r="3.6"/><path d="M4.6 20.5c0-3.7 3.3-5.9 7.4-5.9s7.4 2.2 7.4 5.9z"/></svg><span>أنت</span></a>
+      <a href="#" data-go="settings" class="on"><svg viewBox="0 0 24 24"><path d="M4 7h16v2H4zM4 15h16v2H4z"/><circle cx="9" cy="8" r="2.4" fill="#0f0f0f"/><circle cx="15" cy="16" r="2.4" fill="#0f0f0f"/></svg><span>الإعدادات</span></a>
+    </nav>
+  </section>
+
+  <!-- ================= SIGN IN ================= -->
+  <section data-screen="signin" style="display:none;flex-direction:column;flex:1;min-height:0;background:#0f0f0f">
+    <div class="topbar">
+      <button class="tb-ic" data-go="you"><svg viewBox="0 0 24 24"><path d="M10 6l-6 6 6 6"/></svg></button>
+      <b style="font-size:17px;flex:1">تسجيل الدخول إلى يوتيوب</b>
+    </div>
+    <div style="margin:0 14px 12px;font-size:13px;line-height:1.6;color:#aaa;border-inline-start:3px solid var(--red);padding-inline-start:10px">
+      تسجيل الدخول يفتح صفحة جوجل الرسمية داخل التطبيق. جلستك تبقى على هذا التليفون، ولا يُرسل شيء إلى أي مكان آخر.
+    </div>
+    <div style="flex:1;background:#fff;border-radius:18px 18px 0 0;padding:26px 24px;color:#202124">
+      <div style="font-size:24px;font-weight:700;text-align:center;letter-spacing:-.5px">
+        <span style="color:#4285F4">G</span><span style="color:#EA4335">o</span><span style="color:#FBBC05">o</span><span style="color:#4285F4">g</span><span style="color:#34A853">l</span><span style="color:#EA4335">e</span>
+      </div>
+      <div style="font-size:20px;text-align:center;margin:12px 0 4px">تسجيل الدخول</div>
+      <div style="font-size:13.5px;text-align:center;color:#5f6368;margin-bottom:22px">للمتابعة إلى YouTube</div>
+      <div style="border:1px solid #dadce0;border-radius:6px;padding:13px 14px;font-size:14px;color:#3c4043">البريد الإلكتروني أو رقم الهاتف</div>
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-top:26px">
+        <span style="color:#1a73e8;font-size:13.5px;font-weight:600">إنشاء حساب</span>
+        <span style="background:#1a73e8;color:#fff;border-radius:20px;padding:9px 22px;font-size:14px;font-weight:600">التالي</span>
+      </div>
+      <div style="text-align:center;font-size:11px;color:#5f6368;margin-top:34px">هذه صفحة جوجل، يفتحها التطبيق داخله</div>
+    </div>
+  </section>
+</div>
+
+<script>
+(function(){
+  var qs = new URLSearchParams(location.search);
+  var live = qs.get('live') === '1';
+  if (live){
+    document.body.classList.add('weblive');
+    var b = document.getElementById('webbanner'); if (b) b.style.display = 'block';
+  }
+  function show(name){
+    var found = false;
+    document.querySelectorAll('[data-screen]').forEach(function(s){
+      var on = s.dataset.screen === name;
+      if (on) found = true;
+      s.style.display = on ? 'flex' : 'none';
+    });
+    return found;
+  }
+  document.addEventListener('click', function(e){
+    var t = e.target.closest('[data-go]');
+    if (!t) return;
+    e.preventDefault();
+    var name = t.dataset.go;
+    if (!show(name)) return;
+    if (name === 'player' && live) mountEmbed();
+    if (!qs.get('shot')) history.replaceState(null, '', '#' + name);
+  });
+  function mountEmbed(){
+    var stage = document.getElementById('pstage');
+    if (!stage || stage.querySelector('iframe')) return;
+    var box = document.createElement('div');
+    box.className = 'embedbox';
+    box.innerHTML = '<iframe src="https://www.youtube-nocookie.com/embed/Me_3qbtDeRQ?rel=0&playsinline=1&modestbranding=1" allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; fullscreen" allowfullscreen title="YouTube"></iframe>';
+    stage.appendChild(box);
+    var bot = stage.querySelector('.pbot'); if (bot) bot.style.display = 'none';
+    var mid = stage.querySelector('.pmid'); if (mid) mid.style.display = 'none';
+    var img = stage.querySelector('img'); if (img) img.style.opacity = '0';
+    var sh = stage.querySelector('.pshade'); if (sh) sh.style.display = 'none';
+  }
+  var start = qs.get('shot') || (location.hash ? location.hash.slice(1) : 'home');
+  show(start);
+  if (start === 'player' && live) mountEmbed();
+})();
+</script>
+</body>
+</html>
